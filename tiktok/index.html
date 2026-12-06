@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>aryabuilds · TikTok posting</title>
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#666;--card:#f5f5f5;--line:#e3e3e3;--acc:#ff4d00}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--fg:#eee;--mut:#999;--card:#1c1c1c;--line:#2c2c2c}}
+body{font:16px/1.5 -apple-system,system-ui,sans-serif;max-width:720px;margin:32px auto;padding:0 16px;background:var(--bg);color:var(--fg)}
+h1{font-size:26px;margin:0 0 4px}.mut{color:var(--mut)}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:10px 16px;background:var(--fg);color:var(--bg);cursor:pointer}button.acc{background:var(--acc);color:#fff}button:disabled{opacity:.5}
+.row{display:flex;gap:12px;align-items:center}.av{width:48px;height:48px;border-radius:50%}video{width:180px;border-radius:8px;background:#000}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right}
+.ok{color:#1a7f37;font-weight:600}.err{color:#c0392b}footer{margin-top:40px;font-size:14px;color:var(--mut)}a{color:inherit}
+</style></head><body>
+<h1>aryabuilds posting</h1>
+<div class="mut">Our in-house tool: a person approves each video, then it goes to our TikTok inbox to finish posting.</div>
+<div id="app"><div class="card mut">Connecting to the studio tool…</div></div>
+<footer><a href="/">Home</a> · <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · © 2026 Arya Studios LLC</footer>
+<script>
+const L='http://127.0.0.1:8787';const app=document.getElementById('app');
+const j=(p,o)=>fetch(L+p,o).then(r=>r.json());
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function render(){
+ let st;try{st=await j('/api/status')}catch(e){app.innerHTML='<div class="card">The posting tool is offline. It runs only on the aryabuilds studio computer.</div>';return}
+ if(!st.connected){app.innerHTML='<div class="card"><p>No TikTok account connected yet.</p><button class="acc" id="c">Continue with TikTok</button></div>';
+  document.getElementById('c').onclick=async()=>{const a=await j('/api/auth-url');location.href=a.url};return}
+ const u=st.user;let h=`<div class="card row"><img class="av" src="${esc(u.avatar_url)}" alt=""><div><b>${esc(u.display_name)}</b> <span class="ok">connected</span><div class="mut">${u.follower_count??'–'} followers · ${u.video_count??'–'} videos · ${u.likes_count??'–'} likes</div></div></div>`;
+ const p=await j('/api/pending');
+ if(p.video){h+=`<div class="card"><b>Waiting for approval</b><div class="row" style="margin-top:8px;align-items:flex-start"><video src="${L}/video" controls muted playsinline></video><div><div>${esc(p.video)}</div><div class="mut">${esc(p.caption)}</div><p><button class="acc" id="ap">Approve &amp; send to TikTok</button></p><div id="res" class="mut"></div></div></div></div>`}
+ h+='<div class="card"><b>Our videos on TikTok</b><div id="vl" class="mut">Loading…</div></div>';app.innerHTML=h;
+ const b=document.getElementById('ap');if(b)b.onclick=async()=>{b.disabled=true;const r=document.getElementById('res');r.textContent='Uploading…';const x=await j('/api/approve',{method:'POST'});r.innerHTML=x.ok?'<span class="ok">Sent to the TikTok inbox.</span> Open TikTok, tap the notification, and finish the post there.':'<span class="err">'+esc(x.error||x.status)+'</span>'};
+ const v=await j('/api/videos');const vl=document.getElementById('vl');
+ vl.innerHTML=!v.videos.length?(v.error?esc(v.error):'No public videos yet.'):'<table><tr><th>Video</th><th class="n">Views</th><th class="n">Likes</th><th class="n">Comments</th><th class="n">Shares</th></tr>'+v.videos.map(x=>`<tr><td>${esc(x.title||x.id)}</td><td class="n">${x.view_count}</td><td class="n">${x.like_count}</td><td class="n">${x.comment_count}</td><td class="n">${x.share_count}</td></tr>`).join('')+'</table>'}
+render();
+</script></body></html>

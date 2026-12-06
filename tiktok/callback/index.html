@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>aryabuilds · connecting TikTok</title>
+<style>body{font:16px/1.5 -apple-system,system-ui,sans-serif;max-width:720px;margin:32px auto;padding:0 16px;background:#fff;color:#111}@media(prefers-color-scheme:dark){body{background:#111;color:#eee}}</style></head><body>
+<h1>Connecting TikTok…</h1><p id="m">One moment.</p>
+<script>
+const q=new URLSearchParams(location.search),m=document.getElementById('m');
+if(q.get('error')){m.textContent='TikTok said: '+(q.get('error_description')||q.get('error'))}
+else fetch('http://127.0.0.1:8787/api/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:q.get('code'),state:q.get('state')})})
+ .then(r=>r.json()).then(x=>{if(x.ok)location.replace('/tiktok/');else m.textContent='Could not connect: '+x.error})
+ .catch(()=>m.textContent='The posting tool is offline. It runs only on the aryabuilds studio computer.');
+</script></body></html>
