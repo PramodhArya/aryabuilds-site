@@ -4,7 +4,7 @@
 <script>
 const q=new URLSearchParams(location.search),m=document.getElementById('m');
 if(q.get('error')){m.textContent='TikTok said: '+(q.get('error_description')||q.get('error'))}
-else fetch('http://127.0.0.1:8787/api/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:q.get('code'),state:q.get('state')})})
+else fetch('http://127.0.0.1:8791/api/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:q.get('code'),state:q.get('state')})})
  .then(r=>r.json()).then(x=>{if(x.ok)location.replace('/tiktok/');else m.textContent='Could not connect: '+x.error})
  .catch(()=>m.textContent='The posting tool is offline. It runs only on the aryabuilds studio computer.');
 </script></body></html>
